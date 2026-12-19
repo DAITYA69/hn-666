@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>for harnoor ♥</title>
+  <style>
+    :root {
+      --bg: #050208;
+      --rose: #ff3b7f;
+      --rose-bright: #ff85b3;
+      --crimson: #ff2442;
+      --gold: #ffe08a;
+      --green: #38e882;
+      --text: #ffeef4;
+      --muted: rgba(255, 220, 235, 0.58);
+      --pill-bg: rgba(20, 10, 26, 0.65);
+      --pill-border: rgba(255, 110, 165, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      scroll-behavior: smooth;
+      scroll-snap-type: y proximity;
+      overscroll-behavior-y: none;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 20%, #14051a 0%, #07020b 55%, #020004 100%);
+      color: var(--text);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Fixed top-right controls */
+    .controls {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top));
+      right: calc(12px + env(safe-area-inset-right));
+      z-index: 100;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      appearance: none;
+      border: 1px solid var(--pill-border);
+      background: var(--pill-bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 0 14px rgba(255, 59, 127, 0.2);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill:hover, .pill:active {
+      transform: translateY(-1px) scale(0.98);
+      border-color: rgba(255, 133, 179, 0.8);
+      box-shadow: 0 0 20px rgba(255, 59, 127, 0.45);
+      background: rgba(40, 14, 42, 0.82);
+    }
+
+    .pill.active {
+      border-color: var(--rose-bright);
+      box-shadow: 0 0 18px rgba(255, 59, 127, 0.55);
+      color: #fff;
+    }
+
+    /* Sections */
+    section {
+      position: relative;
+      width: 100%;
+      min-height: 100dvh;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(64px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+      overflow: hidden;
+    }
+
+    .stage {
+      position: relative;
+      width: min(94vw, 760px);
+      height: min(58dvh, 520px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    canvas.art {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .tap-hint {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      color: var(--rose-bright);
+      text-shadow: 0 0 12px rgba(255, 59, 127, 0.85);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+      animation: pulseHint 2.1s ease-in-out infinite;
+      white-space: nowrap;
+    }
+
+    .tap-hint.visible {
+      opacity: 1;
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { opacity: 0.45; transform: translateX(-50%) scale(0.98); }
+      50% { opacity: 1; transform: translateX(-50%) scale(1.03); }
+    }
+
+    /* Typed text containers */
+    .message-box {
+      width: min(92vw, 640px);
+      min-height: 118px;
+      margin-top: 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      z-index: 5;
+    }
+
+    .line-title {
+      font-size: clamp(19px, 4.4vw, 28px);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #fff;
+      text-shadow: 0 0 10px rgba(255, 59, 127, 0.9), 0 0 26px rgba(255, 59, 127, 0.55);
+      min-height: 1.3em;
+    }
+
+    .line-sub {
+      font-size: clamp(14px, 3.3vw, 19px);
+      letter-spacing: 0.05em;
+      color: #ffd6e6;
+      text-shadow: 0 0 10px rgba(255, 90, 150, 0.75), 0 0 22px rgba(255, 59, 127, 0.35);
+      min-height: 1.3em;
+      line-height: 1.45;
+    }
+
+    .line-soft {
+      font-size: clamp(13px, 3vw, 17px);
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      text-shadow: 0 0 12px rgba(255, 224, 138, 0.75);
+      min-height: 1.3em;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 0.58em;
+      height: 1.05em;
+      vertical-align: -0.15em;
+      margin-left: 3px;
+      background: var(--rose-bright);
+      box-shadow: 0 0 10px var(--rose);
+      animation: blink 0.85s steps(1) infinite;
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    .scroll-cue {
+      margin-top: 14px;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      text-shadow: 0 0 10px rgba(255, 110, 165, 0.45);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+      cursor: pointer;
+    }
+
+    .scroll-cue.visible {
+      opacity: 1;
+      transform: translateY(0);
+      animation: bobDown 2s ease-in-out infinite;
+    }
+
+    @keyframes bobDown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(5px); }
+    }
+
+    .final-heart {
+      font-size: clamp(26px, 6vw, 38px);
+      color: var(--rose);
+      text-shadow: 0 0 14px rgba(255, 59, 127, 0.95), 0 0 32px rgba(255, 59, 127, 0.6);
+      opacity: 0;
+      transform: scale(0.7);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+      margin-top: 6px;
+    }
+
+    .final-heart.visible {
+      opacity: 1;
+      transform: scale(1);
+      animation: heartPulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes heartPulse {
+      0%, 100% { transform: scale(1); text-shadow: 0 0 14px rgba(255, 59, 127, 0.95), 0 0 30px rgba(255, 59, 127, 0.55); }
+      40% { transform: scale(1.18); text-shadow: 0 0 22px rgba(255, 120, 175, 1), 0 0 46px rgba(255, 59, 127, 0.85); }
+    }
+
+    /* Subtle ambient divider glow */
+    .divider {
+      width: min(60vw, 260px);
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 80, 140, 0.45), transparent);
+      margin: 0 auto;
+    }
+
+    /* Landscape mobile / short screens */
+    @media (max-height: 560px) {
+      .stage {
+        height: 54dvh;
+      }
+      .message-box {
+        min-height: 84px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top-right controls -->
+  <div class="controls">
+    <button id="musicBtn" class="pill" type="button" aria-label="Toggle music">[ ♪ music ]</button>
+    <button id="loadBtn" class="pill" type="button" aria-label="Load custom song">[ load song ]</button>
+    <button id="replayBtn" class="pill" type="button" aria-label="Replay animation">[ replay ]</button>
+    <input id="songInput" type="file" accept="audio/*" hidden />
+  </div>
+
+  <!-- Hidden audio element -->
+  <audio id="bgAudio" src="music.mp3" loop preload="auto" playsinline></audio>
+
+  <!-- SECTION 1: GLOWING ASCII TULIPS -->
+  <section id="sec-tulips">
+    <div class="stage" id="tulipStage" title="Tap to bloom">
+      <canvas id="tulipCanvas" class="art"></canvas>
+      <div id="tapHint" class="tap-hint">[ tap the tulips to bloom ]</div>
+    </div>
+    <div class="message-box">
+      <div id="tLine1" class="line-title"></div>
+      <div id="tLine2" class="line-sub"></div>
+      <div id="tLine3" class="line-soft"></div>
+      <div id="scrollCue" class="scroll-cue">scroll down ↓</div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- SECTION 2: INTERLOCKING HEARTS -->
+  <section id="sec-hearts">
+    <div class="stage" id="heartStage">
+      <canvas id="heartCanvas" class="art"></canvas>
+    </div>
+    <div class="message-box">
+      <div id="hLine1" class="line-title"></div>
+      <div id="hScrollCue" class="scroll-cue">scroll down ↓</div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- SECTION 3: PINKY PROMISE -->
+  <section id="sec-promise">
+    <div class="stage" id="promiseStage">
+      <canvas id="promiseCanvas" class="art"></canvas>
+    </div>
+    <div class="message-box">
+      <div id="pLine1" class="line-sub"></div>
+      <div id="pLine2" class="line-title"></div>
+      <div id="finalHeart" class="final-heart">♥</div>
+    </div>
+  </section>
+
+  <script>
+    (() => {
+      // ============================================================
+      // 1. AUDIO ENGINE (MP3 + Custom File + Dreamy Synth Fallback)
+      // ============================================================
+      const audioEl = document.getElementById('bgAudio');
+      const musicBtn = document.getElementById('musicBtn');
+      const loadBtn = document.getElementById('loadBtn');
+      const songInput = document.getElementById('songInput');
+
+      let musicOn = false;
+      let usingSynth = false;
+      let audioCtx = null;
+      let synthTimer = null;
+      let customUrl = null;
+
+      function updateMusicUI() {
+        musicBtn.textContent = musicOn ? '[ ♪ playing ]' : '[ ♪ music ]';
+        musicBtn.classList.toggle('active', musicOn);
+      }
+
+      function startSynthFallback() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (synthTimer) return;
+        usingSynth = true;
+        // Soft dreamy romantic chord progression
+        const chords = [
+          [261.63, 329.63, 392.00, 493.88], // Cmaj7
+          [220.00, 261.63, 329.63, 392.00], // Am7
+          [174.61, 220.00, 261.63, 329.63], // Fmaj7
+          [196.00, 246.94, 293.66, 392.00]  // G6
+        ];
+        let step = 0;
+        const playChord = () => {
+          if (!musicOn || !usingSynth || !audioCtx) return;
+          const now = audioCtx.currentTime;
+          const notes = chords[step % chords.length];
+          step++;
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = idx === 0 ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.028, now + 0.6);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.1);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 3.2);
+          });
+        };
+        playChord();
+        synthTimer = setInterval(playChord, 3000);
+      }
+
+      function stopSynthFallback() {
+        if (synthTimer) {
+          clearInterval(synthTimer);
+          synthTimer = null;
+        }
+        usingSynth = false;
+      }
+
+      async function startMusic() {
+        musicOn = true;
+        updateMusicUI();
+        try {
+          audioEl.volume = 0.85;
+          await audioEl.play();
+          stopSynthFallback();
+        } catch (err) {
+          // If music.mp3 is missing or blocked, use gentle synth fallback
+          startSynthFallback();
+        }
+      }
+
+      function pauseMusic() {
+        musicOn = false;
+        updateMusicUI();
+        audioEl.pause();
+        stopSynthFallback();
+      }
+
+      musicBtn.addEventListener('click', () => {
+        if (musicOn) pauseMusic();
+        else startMusic();
+      });
+
+      loadBtn.addEventListener('click', () => songInput.click());
+
+      songInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (customUrl) URL.revokeObjectURL(customUrl);
+        customUrl = URL.createObjectURL(file);
+        audioEl.src = customUrl;
+        audioEl.load();
+        stopSynthFallback();
+        startMusic();
+      });
+
+      // ============================================================
+      // 2. TYPING HELPER
+      // ============================================================
+      const activeTypeTimers = new Set();
+
+      function clearAllTyping() {
+        activeTypeTimers.forEach(id => clearTimeout(id));
+        activeTypeTimers.clear();
+      }
+
+      function typeText(el, text, speed = 52) {
+        return new Promise((resolve) => {
+          el.innerHTML = '';
+          const span = document.createElement('span');
+          const cur = document.createElement('span');
+          cur.className = 'cursor';
+          el.appendChild(span);
+          el.appendChild(cur);
+          let i = 0;
+          function next() {
+            if (i < text.length) {
+              span.textContent += text[i++];
+              const id = setTimeout(next, speed + Math.random() * 26);
+              activeTypeTimers.add(id);
+            } else {
+              const id = setTimeout(() => {
+                cur.remove();
+                resolve();
+              }, 260);
+              activeTypeTimers.add(id);
+            }
+          }
+          next();
+        });
+      }
+
+      // ============================================================
+      // 3. CANVAS UTILITY
+      // ============================================================
+      function setupCanvas(canvas) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(260, Math.floor(rect.width));
+        const h = Math.max(240, Math.floor(rect.height));
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      // ============================================================
+      // 4. SECTION 1: GLOWING ASCII TULIPS
+      // ============================================================
+      const tulipCanvas = document.getElementById('tulipCanvas');
+      const tulipStage = document.getElementById('tulipStage');
+      const tapHint = document.getElementById('tapHint');
+      const tLine1 = document.getElementById('tLine1');
+      const tLine2 = document.getElementById('tLine2');
+      const tLine3 = document.getElementById('tLine3');
+      const scrollCue = document.getElementById('scrollCue');
+
+      let tulipState = {
+        grow: 0,
+        bloom: 0,
+        blooming: false,
+        bloomed: false,
+        typed: false,
+        pulse: 0,
+        sparks: []
+      };
+
+      const ASCII_PETAL = ['@', '#', '%', '*', '+', '=', ':', '.', '~'];
+      const ASCII_STEM = ['|', '/', '\\', ':', ';', '!'];
+      const ASCII_LEAF = ['*', '+', '=', '-', ':', '~', '%'];
+
+      function spawnTulipSparks(x, y, count = 26) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 0.7 + Math.random() * 2.8;
+          tulipState.sparks.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 0.9,
+            life: 1,
+            decay: 0.012 + Math.random() * 0.016,
+            ch: ['✦', '✧', '*', '+', '·', '♥'][Math.floor(Math.random() * 6)],
+            color: Math.random() > 0.35 ? '#ff7ab2' : '#ffe08a',
+            size: 10 + Math.random() * 7
+          });
+        }
+      }
+
+      function drawTulip(ctx, cx, baseY, height, scale, sway, growP, bloomP, hueShift, time) {
+        const stemH = height * Math.min(1, growP * 1.25);
+        const topX = cx + sway * (stemH / height);
+        const topY = baseY - stemH;
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // Stem (ASCII)
+        const steps = Math.max(8, Math.floor(stemH / 10));
+        ctx.font = `bold ${Math.max(10, Math.round(12 * scale))}px monospace`;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const px = cx + Math.sin(t * 1.6) * (sway * 0.45) + (topX - cx) * t;
+          const py = baseY - t * stemH;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = '#28e078';
+          ctx.fillStyle = i % 3 === 0 ? '#6effa8' : '#2ed975';
+          ctx.fillText(ASCII_STEM[i % ASCII_STEM.length], px, py);
+        }
+
+        // Leaves (ASCII curved blades)
+        if (growP > 0.35) {
+          const leafP = Math.min(1, (growP - 0.35) / 0.55);
+          [-1, 1].forEach((dir, idx) => {
+            const startY = baseY - stemH * (idx === 0 ? 0.32 : 0.48);
+            const startX = cx + (topX - cx) * (idx === 0 ? 0.32 : 0.48);
+            const leafLen = 68 * scale * leafP;
+            const rows = 9;
+            for (let r = 1; r <= rows; r++) {
+              const u = r / rows;
+              const spread = Math.sin(u * Math.PI) * 15 * scale;
+              const lx = startX + dir * (u * leafLen);
+              const ly = startY - Math.sin(u * Math.PI * 0.72) * 32 * scale + u * 8 * scale;
+              const cols = Math.max(1, Math.round(spread / 5));
+              for (let c = -cols; c <= cols; c++) {
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = '#26d970';
+                ctx.fillStyle = Math.abs(c) === cols ? '#78ffb2' : '#26c968';
+                ctx.fillText(ASCII_LEAF[(r + Math.abs(c)) % ASCII_LEAF.length], lx, ly + c * 4.5);
+              }
+            }
+          });
+        }
+
+        // Tulip Head (Closed bud -> Blooming cup of glowing ASCII petals)
+        if (growP > 0.55) {
+          const headP = Math.min(1, (growP - 0.55) / 0.45);
+          const open = bloomP; // 0 = bud, 1 = full bloom
+          const rX = (24 + open * 28) * scale * headP;
+          const rY = (36 + open * 16) * scale * headP;
+          const cell = Math.max(7.5, 9 * scale);
+          ctx.font = `bold ${Math.max(9, Math.round(11 * scale))}px monospace`;
+
+          // 3 overlapping petals: left, right, center
+          const petals = [
+            { ox: -rX * (0.28 + open * 0.32), oy: -rY * 0.05, rot: -0.22 - open * 0.38, w: rX * 0.72, h: rY * 0.95, bright: 0.85 },
+            { ox:  rX * (0.28 + open * 0.32), oy: -rY * 0.05, rot:  0.22 + open * 0.38, w: rX * 0.72, h: rY * 0.95, bright: 0.85 },
+            { ox: 0, oy: -rY * (0.1 + open * 0.08), rot: 0, w: rX * 0.78, h: rY * 1.05, bright: 1.0 }
+          ];
+
+          petals.forEach((p, pIdx) => {
+            const cos = Math.cos(p.rot);
+            const sin = Math.sin(p.rot);
+            for (let dy = -p.h; dy <= p.h * 0.55; dy += cell) {
+              for (let dx = -p.w; dx <= p.w; dx += cell) {
+                // Tulip petal silhouette (tapered at top, rounded at base)
+                const nx = dx / p.w;
+                const ny = (dy + p.h * 0.22) / (p.h * 0.85);
+                const taper = ny < 0 ? 1 - Math.abs(ny) * 0.42 : 1;
+                const dist = (nx * nx) / (taper * taper) + ny * ny;
+                if (dist <= 1.0) {
+                  const rx = topX + p.ox + dx * cos - dy * sin;
+                  const ry = topY - rY * 0.55 + p.oy + dx * sin + dy * cos;
+                  const edge = 1 - dist;
+                  const shimmer = 0.5 + 0.5 * Math.sin(time * 3.2 + rx * 0.06 + ry * 0.06);
+                  const chIdx = Math.min(
+                    ASCII_PETAL.length - 1,
+                    Math.floor((1 - edge * 0.75) * ASCII_PETAL.length)
+                  );
+                  const hue = (335 + hueShift + edge * 18 + open * 8) % 360;
+                  const light = Math.min(92, 52 + edge * 26 + open * 12 + shimmer * 8 * open);
+                  ctx.shadowBlur = 10 + open * 14 + tulipState.pulse * 10;
+                  ctx.shadowColor = `hsl(${hue}, 100%, 62%)`;
+                  ctx.fillStyle = `hsl(${hue}, 100%, ${light}%)`;
+                  ctx.fillText(ASCII_PETAL[(chIdx + pIdx) % ASCII_PETAL.length], rx, ry);
+                }
+              }
+            }
+          });
+
+          // Glowing golden core when bloomed
+          if (open > 0.25) {
+            ctx.shadowBlur = 18;
+            ctx.shadowColor = '#ffe08a';
+            ctx.fillStyle = `rgba(255, 232, 160, ${Math.min(1, open * 1.1)})`;
+            ctx.fillText('✦', topX, topY - rY * 0.65);
+          }
+        }
+      }
+
+      async function triggerTulipBloom(ev) {
+        if (!musicOn) startMusic();
+        const rect = tulipCanvas.getBoundingClientRect();
+        const clickX = ev && ev.clientX ? ev.clientX - rect.left : rect.width / 2;
+        const clickY = ev && ev.clientY ? ev.clientY - rect.top : rect.height * 0.4;
+
+        tulipState.pulse = 1;
+        spawnTulipSparks(clickX, clickY, 34);
+
+        if (!tulipState.blooming && !tulipState.bloomed) {
+          tulipState.blooming = true;
+          tapHint.classList.remove('visible');
+          // Burst from all 3 tulips
+          spawnTulipSparks(rect.width * 0.5, rect.height * 0.34, 30);
+          spawnTulipSparks(rect.width * 0.32, rect.height * 0.42, 22);
+          spawnTulipSparks(rect.width * 0.68, rect.height * 0.42, 22);
+
+          if (!tulipState.typed) {
+            tulipState.typed = true;
+            await new Promise(r => setTimeout(r, 650));
+            await typeText(tLine1, 'for harnoor', 65);
+            await typeText(tLine2, 'i love you', 60);
+            await typeText(tLine3, 'and sorry for my behaviour', 50);
+            scrollCue.classList.add('visible');
+          }
+        }
+      }
+
+      tulipStage.addEventListener('click', triggerTulipBloom);
+      scrollCue.addEventListener('click', () => {
+        document.getElementById('sec-hearts').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      // ============================================================
+      // 5. SECTION 2: INTERLOCKING HEARTS (SCROLL-TRIGGERED)
+      // ============================================================
+      const heartCanvas = document.getElementById('heartCanvas');
+      const hLine1 = document.getElementById('hLine1');
+      const hScrollCue = document.getElementById('hScrollCue');
+
+      let heartState = {
+        active: false,
+        progress: 0,
+        typed: false,
+        sparks: []
+      };
+
+      function sampleHeartPoints(cx, cy, scale, rot, count = 110) {
+        const pts = [];
+        const cos = Math.cos(rot);
+        const sin = Math.sin(rot);
+        for (let i = 0; i < count; i++) {
+          const t = (i / count) * Math.PI * 2;
+          const hx = 16 * Math.pow(Math.sin(t), 3);
+          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+          const x = cx + (hx * cos - hy * sin) * scale;
+          const y = cy + (hx * sin + hy * cos) * scale;
+          pts.push({ x, y });
+        }
+        return pts;
+      }
+
+      hScrollCue.addEventListener('click', () => {
+        document.getElementById('sec-promise').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      // ============================================================
+      // 6. SECTION 3: UPGRADED PINKY PROMISE (SCROLL-TRIGGERED)
+      // ============================================================
+      const promiseCanvas = document.getElementById('promiseCanvas');
+      const pLine1 = document.getElementById('pLine1');
+      const pLine2 = document.getElementById('pLine2');
+      const finalHeart = document.getElementById('finalHeart');
+
+      let promiseState = {
+        active: false,
+        progress: 0,
+        lockedBurst: false,
+        typed: false,
+        sparks: []
+      };
+
+      // Cubic Bezier sampler
+      function sampleCubic(p0, p1, p2, p3, steps = 28) {
+        const pts = [];
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const mt = 1 - t;
+          const x = mt*mt*mt*p0[0] + 3*mt*mt*t*p1[0] + 3*mt*t*t*p2[0] + t*t*t*p3[0];
+          const y = mt*mt*mt*p0[1] + 3*mt*mt*t*p1[1] + 3*mt*t*t*p2[1] + t*t*t*p3[1];
+          const dx = 3*mt*mt*(p1[0]-p0[0]) + 6*mt*t*(p2[0]-p1[0]) + 3*t*t*(p3[0]-p2[0]);
+          const dy = 3*mt*mt*(p1[1]-p0[1]) + 6*mt*t*(p2[1]-p1[1]) + 3*t*t*(p3[1]-p2[1]);
+          pts.push({ x, y, dx, dy });
+        }
+        return pts;
+      }
+
+      function dirChar(dx, dy) {
+        const ang = Math.atan2(dy, dx);
+        const a = Math.abs(ang);
+        if (a < 0.35 || a > Math.PI - 0.35) return '=';
+        if (Math.abs(a - Math.PI / 2) < 0.35) return '|';
+        return (dx * dy > 0) ? '\\' : '/';
+      }
+
+      // Normalized [-1..1]x[-1..1] anatomical pinky-promise curves
+      const leftHandCurves = [
+        // Left wrist to back of hand
+        [[-0.86, 0.72], [-0.72, 0.32], [-0.62, -0.05], [-0.52, -0.34]],
+        // Curled knuckles top
+        [[-0.52, -0.34], [-0.42, -0.52], [-0.26, -0.54], [-0.18, -0.34]],
+        [[-0.36, -0.36], [-0.24, -0.44], [-0.14, -0.36], [-0.12, -0.18]],
+        // Finger fold creases
+        [[-0.44, -0.22], [-0.30, -0.28], [-0.20, -0.18], [-0.20, -0.04]],
+        [[-0.38, -0.06], [-0.26, -0.10], [-0.16, -0.02], [-0.15, 0.12]],
+        // Palm lower edge back to wrist
+        [[-0.64, 0.86], [-0.44, 0.56], [-0.26, 0.36], [-0.08, 0.22]],
+        // Left pinky extending & hooking right
+        [[-0.14, -0.16], [-0.02, -0.20], [0.10, -0.10], [0.06, 0.06]],
+        [[0.06, 0.06], [0.02, 0.16], [-0.08, 0.16], [-0.12, 0.08]]
+      ];
+
+      const rightHandCurves = [
+        // Right wrist to back of hand
+        [[0.86, 0.72], [0.72, 0.32], [0.62, -0.05], [0.52, -0.34]],
+        // Curled knuckles top
+        [[0.52, -0.34], [0.42, -0.52], [0.26, -0.54], [0.18, -0.34]],
+        [[0.36, -0.36], [0.24, -0.44], [0.14, -0.36], [0.12, -0.18]],
+        // Finger fold creases
+        [[0.44, -0.22], [0.30, -0.28], [0.20, -0.18], [0.20, -0.04]],
+        [[0.38, -0.06], [0.26, -0.10], [0.16, -0.02], [0.15, 0.12]],
+        // Palm lower edge back to wrist
+        [[0.64, 0.86], [0.44, 0.56], [0.26, 0.36], [0.08, 0.22]],
+        // Right pinky extending & hooking left
+        [[0.14, 0.14], [0.02, 0.20], [-0.10, 0.08], [-0.06, -0.08]],
+        [[-0.06, -0.08], [-0.02, -0.18], [0.08, -0.16], [0.12, -0.06]]
+      ];
+
+      function spawnPromiseSparks(cx, cy, count = 34) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 0.8 + Math.random() * 2.8;
+          promiseState.sparks.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 0.5,
+            life: 1,
+            decay: 0.012 + Math.random() * 0.015,
+            ch: ['✦', '✧', '*', '@', '♥'][Math.floor(Math.random() * 5)],
+            color: Math.random() > 0.45 ? '#ffe08a' : '#ff7ab2',
+            size: 11 + Math.random() * 7
+          });
+        }
+      }
+
+      // ============================================================
+      // 7. INTERSECTION OBSERVERS (SCROLL TRIGGERS)
+      // ============================================================
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(async (entry) => {
+          if (!entry.isIntersecting) return;
+          if (entry.target.id === 'sec-hearts' && !heartState.active) {
+            heartState.active = true;
+            if (!heartState.typed) {
+              heartState.typed = true;
+              await new Promise(r => setTimeout(r, 950));
+              await typeText(hLine1, 'thats how i feel with you', 58);
+              hScrollCue.classList.add('visible');
+            }
+          }
+          if (entry.target.id === 'sec-promise' && !promiseState.active) {
+            promiseState.active = true;
+            if (!promiseState.typed) {
+              promiseState.typed = true;
+              await new Promise(r => setTimeout(r, 1150));
+              await typeText(pLine1, 'i promise to not make you feel like that again.', 46);
+              await typeText(pLine2, 'trust me babe.', 62);
+              finalHeart.classList.add('visible');
+            }
+          }
+        });
+      }, { threshold: 0.42 });
+
+      observer.observe(document.getElementById('sec-hearts'));
+      observer.observe(document.getElementById('sec-promise'));
+
+      // ============================================================
+      // 8. MAIN ANIMATION LOOP
+      // ============================================================
+      function render(now) {
+        const time = now * 0.001;
+
+        // --- SECTION 1: TULIPS ---
+        {
+          const { ctx, w, h } = setupCanvas(tulipCanvas);
+          ctx.clearRect(0, 0, w, h);
+
+          if (tulipState.grow < 1) {
+            tulipState.grow = Math.min(1, tulipState.grow + 0.011);
+            if (tulipState.grow >= 0.98 && !tulipState.blooming && !tulipState.bloomed) {
+              tapHint.classList.add('visible');
+            }
+          }
+          if (tulipState.blooming) {
+            tulipState.bloom = Math.min(1, tulipState.bloom + 0.018);
+            if (tulipState.bloom >= 1) {
+              tulipState.blooming = false;
+              tulipState.bloomed = true;
+            }
+          }
+          tulipState.pulse *= 0.94;
+
+          const baseY = h * 0.92;
+          const unit = Math.min(w, h) / 420;
+          const sway = Math.sin(time * 1.45) * 10 * unit;
+
+          // Left, Right, Center tulips
+          drawTulip(ctx, w * 0.30, baseY, h * 0.50, unit * 0.86, sway * 0.9 - 8 * unit, tulipState.grow, tulipState.bloom, -12, time);
+          drawTulip(ctx, w * 0.70, baseY, h * 0.50, unit * 0.86, sway * 0.9 + 8 * unit, tulipState.grow, tulipState.bloom, 14, time);
+          drawTulip(ctx, w * 0.50, baseY, h * 0.62, unit * 1.05, sway, tulipState.grow, tulipState.bloom, 0, time);
+
+          // Ambient sparkles when bloomed
+          if (tulipState.bloomed && Math.random() < 0.14) {
+            spawnTulipSparks(w * (0.25 + Math.random() * 0.5), h * (0.2 + Math.random() * 0.35), 1);
+          }
+
+          // Update & draw sparks
+          for (let i = tulipState.sparks.length - 1; i >= 0; i--) {
+            const s = tulipState.sparks[i];
+            s.x += s.vx;
+            s.y += s.vy;
+            s.vy += 0.025;
+            s.life -= s.decay;
+            if (s.life <= 0) {
+              tulipState.sparks.splice(i, 1);
+              continue;
+            }
+            ctx.save();
+            ctx.globalAlpha = s.life;
+            ctx.font = `${s.size}px monospace`;
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = s.color;
+            ctx.fillStyle = s.color;
+            ctx.fillText(s.ch, s.x, s.y);
+            ctx.restore();
+          }
+        }
+
+        // --- SECTION 2: INTERLOCKING HEARTS ---
+        {
+          const { ctx, w, h } = setupCanvas(heartCanvas);
+          ctx.clearRect(0, 0, w, h);
+
+          if (heartState.active && heartState.progress < 1) {
+            heartState.progress = Math.min(1, heartState.progress + 0.015);
+          }
+
+          if (heartState.progress > 0) {
+            const beat = 1 + Math.sin(time * 3.1) * 0.028 * heartState.progress;
+            const scale = (Math.min(w, h) / 76) * beat;
+            const h1 = sampleHeartPoints(w * 0.44, h * 0.40, scale, -0.22, 110);
+            const h2 = sampleHeartPoints(w * 0.56, h * 0.60, scale, 0.18, 110);
+            const count = Math.floor(110 * heartState.progress);
+
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = `bold ${Math.max(10, Math.round(scale * 2.1))}px monospace`;
+
+            const drawHeartTrace = (pts, color, glow) => {
+              for (let i = 0; i < count; i++) {
+                const p = pts[i];
+                const ch = ['@', '#', '%', '*', '+', '♥'][i % 6];
+                ctx.shadowBlur = 14;
+                ctx.shadowColor = glow;
+                ctx.fillStyle = i % 5 === 0 ? '#ff9ec4' : color;
+                ctx.fillText(ch, p.x, p.y);
+              }
+            };
+
+            drawHeartTrace(h1, '#ff284b', '#ff1a40');
+            drawHeartTrace(h2, '#ff4578', '#ff2860');
+
+            // Rising sparks
+            if (heartState.progress > 0.8 && Math.random() < 0.16) {
+              heartState.sparks.push({
+                x: w * (0.32 + Math.random() * 0.36),
+                y: h * (0.32 + Math.random() * 0.36),
+                vy: -0.6 - Math.random() * 1.1,
+                vx: (Math.random() - 0.5) * 0.5,
+                life: 1,
+                ch: Math.random() > 0.5 ? '✦' : '♥'
+              });
+            }
+            for (let i = heartState.sparks.length - 1; i >= 0; i--) {
+              const s = heartState.sparks[i];
+              s.x += s.vx;
+              s.y += s.vy;
+              s.life -= 0.015;
+              if (s.life <= 0) {
+                heartState.sparks.splice(i, 1);
+                continue;
+              }
+              ctx.save();
+              ctx.globalAlpha = s.life;
+              ctx.font = '12px monospace';
+              ctx.shadowBlur = 10;
+              ctx.shadowColor = '#ff4b7d';
+              ctx.fillStyle = '#ffc0d8';
+              ctx.fillText(s.ch, s.x, s.y);
+              ctx.restore();
+            }
+          }
+        }
+
+        // --- SECTION 3: UPGRADED PINKY PROMISE ---
+        {
+          const { ctx, w, h } = setupCanvas(promiseCanvas);
+          ctx.clearRect(0, 0, w, h);
+
+          if (promiseState.active && promiseState.progress < 1) {
+            promiseState.progress = Math.min(1, promiseState.progress + 0.014);
+            if (promiseState.progress >= 0.85 && !promiseState.lockedBurst) {
+              promiseState.lockedBurst = true;
+              spawnPromiseSparks(w * 0.5, h * 0.48, 36);
+            }
+          }
+
+          if (promiseState.progress > 0) {
+            const cx = w * 0.5;
+            const cy = h * 0.50;
+            const rx = Math.min(w * 0.44, 290);
+            const ry = Math.min(h * 0.44, 215);
+            const fontSize = Math.max(10, Math.round(Math.min(w, h) / 34));
+
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = `bold ${fontSize}px monospace`;
+
+            const drawHand = (curves, sideSign) => {
+              // Subtle slide-in toward center as progress increases
+              const slide = (1 - promiseState.progress) * 42 * sideSign;
+              curves.forEach((c, cIdx) => {
+                const pts = sampleCubic(c[0], c[1], c[2], c[3], 24);
+                const visible = Math.floor(pts.length * Math.min(1, promiseState.progress * 1.18));
+                for (let i = 0; i < visible; i++) {
+                  const p = pts[i];
+                  const px = cx + p.x * rx + slide;
+                  const py = cy + p.y * ry;
+                  const nearLock = Math.hypot(p.x, p.y) < 0.22;
+                  const ch = nearLock
+                    ? ['@', '#', '*', '✦'][(i + cIdx) % 4]
+                    : dirChar(p.dx, p.dy);
+
+                  if (nearLock) {
+                    ctx.shadowBlur = 18;
+                    ctx.shadowColor = '#ffe08a';
+                    ctx.fillStyle = '#fff3c4';
+                  } else if (cIdx >= 3 && cIdx <= 4) {
+                    // Deeper ruby interior shading
+                    ctx.shadowBlur = 8;
+                    ctx.shadowColor = '#c9184a';
+                    ctx.fillStyle = '#e03e6b';
+                  } else {
+                    ctx.shadowBlur = 13;
+                    ctx.shadowColor = '#ff2e63';
+                    ctx.fillStyle = '#ff6b96';
+                  }
+                  ctx.fillText(ch, px, py);
+                }
+              });
+            };
+
+            drawHand(leftHandCurves, -1);
+            drawHand(rightHandCurves, 1);
+
+            // Radiant interlock aura
+            if (promiseState.progress >= 0.85) {
+              const glowPulse = 0.65 + 0.35 * Math.sin(time * 3.8);
+              ctx.save();
+              ctx.globalAlpha = glowPulse;
+              ctx.font = `bold ${fontSize + 6}px monospace`;
+              ctx.shadowBlur = 24;
+              ctx.shadowColor = '#ffe08a';
+              ctx.fillStyle = '#fff9e0';
+              ctx.fillText('✦', cx, cy);
+              ctx.restore();
+            }
+
+            // Update & draw sparks
+            for (let i = promiseState.sparks.length - 1; i >= 0; i--) {
+              const s = promiseState.sparks[i];
+              s.x += s.vx;
+              s.y += s.vy;
+              s.vy += 0.02;
+              s.life -= s.decay;
+              if (s.life <= 0) {
+                promiseState.sparks.splice(i, 1);
+                continue;
+              }
+              ctx.save();
+              ctx.globalAlpha = s.life;
+              ctx.font = `${s.size}px monospace`;
+              ctx.shadowBlur = 14;
+              ctx.shadowColor = s.color;
+              ctx.fillStyle = s.color;
+              ctx.fillText(s.ch, s.x, s.y);
+              ctx.restore();
+            }
+          }
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      // ============================================================
+      // 9. REPLAY BUTTON
+      // ============================================================
+      document.getElementById('replayBtn').addEventListener('click', () => {
+        clearAllTyping();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        tulipState = { grow: 0, bloom: 0, blooming: false, bloomed: false, typed: false, pulse: 0, sparks: [] };
+        heartState = { active: false, progress: 0, typed: false, sparks: [] };
+        promiseState = { active: false, progress: 0, lockedBurst: false, typed: false, sparks: [] };
+
+        tLine1.textContent = '';
+        tLine2.textContent = '';
+        tLine3.textContent = '';
+        hLine1.textContent = '';
+        pLine1.textContent = '';
+        pLine2.textContent = '';
+        tapHint.classList.remove('visible');
+        scrollCue.classList.remove('visible');
+        hScrollCue.classList.remove('visible');
+        finalHeart.classList.remove('visible');
+      });
+
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
